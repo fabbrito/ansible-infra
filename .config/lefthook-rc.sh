@@ -8,7 +8,7 @@ if ! command -v mise >/dev/null 2>&1; then
 	exit 1
 fi
 # PATH alone, like base.mk: no eval of generated shell. mise's [env] is a
-# repo's own lane.
+# repo's own business.
 mise_path=$(mise bin-paths | paste -sd: -) || exit 1
 PATH="$mise_path:$PATH"
 export PATH

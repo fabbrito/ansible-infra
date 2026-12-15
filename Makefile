@@ -23,24 +23,24 @@ export HELP_AWK
 help: ## Show this help
 	@awk "$$HELP_AWK" $(MAKEFILE_LIST)
 
-##@ Dependencies
-
 # Appended to base.mk's deps, after the pinned tools. No `##`: the help line
 # is base.mk's, and a second one would list deps twice.
 deps::
 	./scripts/deps.sh
 
-# mise and dprint bump themselves; the hand pins in .config/upgrade-pins.tsv
-# only hint. APPLY=1 is the only way to write, and a typo is refused rather
-# than read as yes.
-APPLY ?=
-ifneq ($(filter-out 1,$(APPLY)),)
-$(error APPLY is 1 or unset, got '$(APPLY)')
-endif
+# base.mk's `upgrade`: hints, then mise's and dprint's bumps, then these -
+# include order. MAJOR=1 lets an image take a major.
+.PHONY: bump-repo preview-repo
 
-.PHONY: upgrade
-upgrade: ## Preview pin and image bumps; APPLY=1 bumps, formats and gates, MAJOR=1 majors too
-	scripts/upgrade-tooling.sh $(if $(APPLY),$(if $(MAJOR),major,apply))
+bump: bump-repo
+
+preview: preview-repo
+
+bump-repo:
+	scripts/upgrade-tooling.sh $(if $(MAJOR),major,apply)
+
+preview-repo:
+	scripts/upgrade-tooling.sh
 
 ##@ Local checks
 

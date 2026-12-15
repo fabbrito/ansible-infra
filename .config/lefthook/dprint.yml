@@ -6,6 +6,7 @@
 # A change to dprint.json redefines "formatted" for the whole tree, so that
 # job checks everything - and only checks on commit: stage_fixed re-stages
 # staged paths only, so a whole-tree write would leave the rest unstaged.
+# The whole tree is make.mk's.
 pre-commit:
   jobs:
     - name: dprint

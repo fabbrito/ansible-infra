@@ -1,0 +1,13 @@
+# This repo's own upgrade rows, scripts/upgrade-tooling.sh's: kind label file
+# sed target extra-file extra-sed, tab-separated; `-` an unused column.
+# Hints are .config/upgrade-pins.tsv's.
+floor	ansible-core floor	meta/runtime.yml	s/.*requires_ansible: ">=([0-9.]+)".*/\1/p	-	mise.toml	s/.*ansible-core==([0-9.]+).*/\1/p
+same	community.docker range	requirements.yml	/- name: community\.docker/{n;s/.*version: "([^"]+)".*/\1/p;q}	-	galaxy.yml	s/^[[:space:]]*community\.docker: "([^"]+)".*/\1/p
+same	community.general range	requirements.yml	/- name: community\.general/{n;s/.*version: "([^"]+)".*/\1/p;q}	-	galaxy.yml	s/^[[:space:]]*community\.general: "([^"]+)".*/\1/p
+same	ansible.posix range	requirements.yml	/- name: ansible\.posix/{n;s/.*version: "([^"]+)".*/\1/p;q}	-	galaxy.yml	s/^[[:space:]]*ansible\.posix: "([^"]+)".*/\1/p
+# A role's images: the beszel pair is one release, so a bump is never one of
+# them alone.
+same	beszel hub == agent	roles/monitoring/defaults/main.yml	s/^monitoring_hub_version: "([^"]+)".*/\1/p	-	roles/monitoring/defaults/main.yml	s/^monitoring_agent_version: "([^"]+)".*/\1/p
+image	beszel hub	roles/monitoring/defaults/main.yml	s/^monitoring_hub_version: "([^"]+)".*/\1/p	henrygd/beszel	-	monitoring_hub_version
+follow	beszel agent	roles/monitoring/defaults/main.yml	s/^monitoring_agent_version: "([^"]+)".*/\1/p	henrygd/beszel-agent	beszel hub	monitoring_agent_version
+image	dozzle	roles/monitoring/defaults/main.yml	s/^monitoring_dozzle_version: (v[0-9.]+).*/\1/p	amir20/dozzle	-	monitoring_dozzle_version
