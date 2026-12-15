@@ -6,6 +6,14 @@ consumers pin the tag, so a change that is not released is a change nobody gets.
 A released tag is never repointed. 1.0.0 moved while the repo was private and nothing pinned it; going public ended
 that, and the next correction is 1.0.1.
 
+## Unreleased
+
+### Changed
+
+- Collection floors: `community.docker` to 5.4.2, `community.general` to 14.1.0. Same majors.
+- `rclone`: the pinned `.deb` table moves to v1.76.1, hashes taken from the signed `SHA256SUMS`.
+- `monitoring`: Dozzle to v11.6.3.
+
 ## 2.5.0
 
 ### Changed

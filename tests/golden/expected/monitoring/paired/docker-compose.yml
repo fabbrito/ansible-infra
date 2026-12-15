@@ -55,7 +55,7 @@ services:
   # Real-time container log viewer. Loopback-bound, same boundary as the hub - it
   # has NO auth of its own at all. docker socket READ-ONLY: it only reads logs.
   dozzle:
-    image: amir20/dozzle:v11.5.0
+    image: amir20/dozzle:v11.6.3
     restart: unless-stopped
     environment:
       DOZZLE_NO_ANALYTICS: "true"

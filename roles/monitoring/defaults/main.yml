@@ -6,7 +6,7 @@ monitoring_dir: "{{ infra_install_dir }}/monitoring"
 # Beszel's carry no `v`, Dozzle's do.
 monitoring_hub_version: "0.21.2" # henrygd/beszel
 monitoring_agent_version: "0.21.2" # henrygd/beszel-agent
-monitoring_dozzle_version: v11.5.0 # amir20/dozzle
+monitoring_dozzle_version: v11.6.3 # amir20/dozzle
 
 # LOOPBACK ONLY: Docker's published ports bypass ufw, and Dozzle has no auth.
 # Reach them over `ssh -L` (docs/monitoring/access.md); anything put in front

@@ -6,9 +6,9 @@
   "includes": ["**/*.md", "**/*.json", "**/*.toml", "**/*.{yml,yaml}"],
   "excludes": [".collections", "tests/golden/expected", "CLAUDE.md", ".git"],
   "plugins": [
-    "npm:@dprint/markdown@0.29.0",
-    "npm:@dprint/json@0.26.0",
-    "npm:@dprint/toml@0.10.0",
+    "npm:@dprint/markdown@0.31.1",
+    "npm:@dprint/json@0.28.3",
+    "npm:@dprint/toml@0.11.3",
     "npm:dprint-plugin-yaml@0.6.0"
   ]
 }
