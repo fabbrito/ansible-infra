@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Golden render tests. Run from repo root:
-#   ./scripts/golden.sh            # render and diff against tests/golden/expected
-#   ./scripts/golden.sh --update   # accept the current render as the expectation
+#   ./scripts/golden.sh            # render, diff against tests/golden/expected
+#   ./scripts/golden.sh --update   # accept the render as the expectation
 #
-# What this buys that `make check` cannot: ansible-lint and `caddy validate` accept
-# configs wrong in ways only the BYTES show - a trust block on a host nothing fronts,
-# a body cap clamped by a matcher-less default, a redaction filter naming a prefix
-# that never occurs. Asserts check the consumer's input; goldens our output.
+# What this buys that `make check` cannot: ansible-lint and `caddy validate`
+# accept configs wrong in ways only the BYTES show - a trust block on a host
+# nothing fronts, a body cap clamped by a matcher-less default, a redaction
+# filter naming a prefix that never occurs. Asserts check the consumer's input;
+# goldens our output.
 #
 # No errexit: each step is checked where it can actually fail.
 set -uo pipefail
@@ -65,5 +66,6 @@ fi
 
 printf '%s\n' "$diff_out"
 red '  FAIL the render no longer matches tests/golden/expected'
-printf 'If the change is intended: ./scripts/golden.sh --update, then read the diff.\n'
+printf '%s %s\n' 'If the change is intended: ./scripts/golden.sh --update,' \
+	'then read the diff.'
 exit 1

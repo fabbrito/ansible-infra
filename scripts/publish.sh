@@ -41,8 +41,8 @@ trap 'rm -f "$notes"' EXIT
 
 if $dry; then
 	printf 'publish: would send master and %s to origin, then:\n' "$tag"
-	printf '  gh release create %s --title "fabbrito.infra %s" --notes-file <notes>\n' \
-		"$tag" "$tag"
+	printf '  gh release create %s --title "fabbrito.infra %s" %s\n' \
+		"$tag" "$tag" '--notes-file <notes>'
 	printf -- '--- notes ---\n'
 	cat "$notes"
 	((refusals > 0)) && exit 1
