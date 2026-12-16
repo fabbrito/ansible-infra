@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Push master and the tag `make release` cut, then a GitHub release with
+# Push main and the tag `make release` cut, then a GitHub release with
 # notes.sh's notes. The tag is the artifact: nothing goes to Galaxy.
 #   make publish [DRY_RUN=1]
 # A dry run touches neither origin nor gh, and prints the notes.
@@ -29,7 +29,7 @@ refuse() {
 tag=$(git describe --tags --exact-match HEAD 2>/dev/null) ||
 	die 'HEAD carries no tag - make release first'
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "$tag is not a release tag"
-[[ $(git branch --show-current) == master ]] || refuse 'not on master'
+[[ $(git branch --show-current) == main ]] || refuse 'not on main'
 [[ -z $(git status --porcelain) ]] || refuse 'tree not clean'
 grep -q "^version: ${tag#v}\$" galaxy.yml ||
 	refuse "galaxy.yml is not stamped ${tag#v}"
@@ -40,7 +40,7 @@ trap 'rm -f "$notes"' EXIT
 ./scripts/notes.sh "$tag" >"$notes" || die 'notes failed'
 
 if $dry; then
-	printf 'publish: would send master and %s to origin, then:\n' "$tag"
+	printf 'publish: would send main and %s to origin, then:\n' "$tag"
 	printf '  gh release create %s --title "fabbrito.infra %s" %s\n' \
 		"$tag" "$tag" '--notes-file <notes>'
 	printf -- '--- notes ---\n'
@@ -49,7 +49,7 @@ if $dry; then
 	exit 0
 fi
 
-git push origin master || die 'cannot send master'
+git push origin main || die 'cannot send main'
 git push origin "$tag" || die 'cannot send the tag'
 gh release create "$tag" --title "fabbrito.infra $tag" --notes-file "$notes" ||
 	die 'gh release failed'

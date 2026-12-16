@@ -38,7 +38,7 @@ dependencies:
   ansible.posix: ">=2.2.2,<3.0.0"
 
 repository: https://github.com/fabbrito/ansible-infra
-documentation: https://github.com/fabbrito/ansible-infra/blob/master/README.md
+documentation: https://github.com/fabbrito/ansible-infra/blob/main/README.md
 homepage: https://github.com/fabbrito/ansible-infra
 issues: https://github.com/fabbrito/ansible-infra/issues
 

@@ -83,5 +83,5 @@ release: ## Stamp, gate, commit and tag - VERSION=x.y.z [DRY_RUN=1]
 	./scripts/release.sh $(if $(DRY_RUN),--dry-run) $(VERSION)
 
 .PHONY: publish
-publish: ## Send master and the tag up, then the GitHub release [DRY_RUN=1]
+publish: ## Send main and the tag up, then the GitHub release [DRY_RUN=1]
 	./scripts/publish.sh $(if $(DRY_RUN),--dry-run)
