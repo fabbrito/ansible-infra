@@ -1,0 +1,7 @@
+# Image tags scripts/upgrade-tooling.sh bumps: kind label file var repo leader,
+# tab-separated. var is the defaults key holding the tag. A follow row rides
+# its leader's tag - the beszel pair is one release, never bumped alone.
+# Hints are .config/upgrade-pins.tsv's.
+image	beszel hub	roles/monitoring/defaults/main.yml	monitoring_hub_version	henrygd/beszel
+follow	beszel agent	roles/monitoring/defaults/main.yml	monitoring_agent_version	henrygd/beszel-agent	beszel hub
+image	dozzle	roles/monitoring/defaults/main.yml	monitoring_dozzle_version	amir20/dozzle
