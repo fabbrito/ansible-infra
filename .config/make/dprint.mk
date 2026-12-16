@@ -8,7 +8,7 @@ fmt::
 	dprint fmt --allow-no-files
 
 # The plugins move together, so they are one bump. --reload: the registry, not
-# the cache. --minimum-dependency-age: the day mise.toml's minimum_release_age
+# the cache. --minimum-dependency-age: the day base's minimum_release_age
 # holds to - which only npm plugins carry, so dprint.json ships them, never a
 # URL.
 .PHONY: bump-dprint preview-dprint
