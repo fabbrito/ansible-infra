@@ -27,7 +27,7 @@ tag() {
 	sed -nE "s/^$2: \"?([^\" ]+)\"?.*/\1/p" "$1"
 }
 
-# The day base.toml's mise holds every release to.
+# The age in days base.toml's mise holds every release to.
 mise_base='.config/mise/conf.d/base.toml'
 age_days=$(sed -nE 's/^minimum_release_age = "([0-9]+)d".*/\1/p' \
 	"$mise_base")
@@ -83,7 +83,8 @@ set_var() {
 # leader's tag as new, skipping the lookup. Records the tag kept in `picked`.
 declare -A picked
 bump_image() {
-	local label=$1 repo=$2 cur=$3 file=$4 var=$5 new=${6:-} config created ts src
+	local label=$1 repo=$2 cur=$3 file=$4 var=$5 new=${6:-}
+	local config created ts src
 	local note=''
 	if [[ -z $new ]]; then
 		if ! new=$(latest_tag "$repo" "$cur"); then

@@ -30,8 +30,9 @@ if ! manifest=$(tar xzOf "${tarballs[0]}" MANIFEST.json); then
 	exit 1
 fi
 
-if ! version=$(printf '%s' "$manifest" | python3 -c \
-	'import json,sys; print(json.load(sys.stdin)["collection_info"]["version"])'); then
+py='import json, sys; m = json.load(sys.stdin)'
+py+='; print(m["collection_info"]["version"])'
+if ! version=$(printf '%s' "$manifest" | python3 -c "$py"); then
 	red '  FAIL MANIFEST.json has no collection_info.version'
 	exit 1
 fi

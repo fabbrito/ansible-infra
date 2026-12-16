@@ -35,7 +35,8 @@ while IFS= read -r hit; do
 done <<<"$hits"
 
 if ((status != 0)); then
-	printf '\n%s\n' 'Plan labels: describe the thing, or define it in docs/.' >&2
+	printf '\n%s\n' \
+		'Plan labels: describe the thing, or define it in docs/.' >&2
 fi
 
 exit $status

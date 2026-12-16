@@ -2,17 +2,18 @@
 # Ansible checks: ./scripts/lint.sh
 #
 # The `ansible` job in lefthook.yml, as a script so every ansible command shares
-# one stdio guard: ansible-core's check_blocking_io() exits at import on a non-blocking
-# descriptor, there is no flag or env var, so fresh pipes through cat are the fix.
+# one stdio guard: ansible-core's check_blocking_io() exits at import on a
+# non-blocking descriptor, there is no flag or env var, so fresh pipes through
+# cat are the fix.
 #
-# Formatters are lanes. The golden render, ansible-test sanity and the collection
-# build are release legs (scripts/release.sh).
+# Formatters are lanes. The golden render, ansible-test sanity and the
+# collection build are release legs (scripts/release.sh).
 #
-# A collection, not a control node: no inventory, no host, so the consumer's dry-run
-# leg has no equivalent here. README.md, "Where the gate lives".
+# A collection, not a control node: no inventory, no host, so the consumer's
+# dry-run leg has no equivalent here. README.md, "Where the gate lives".
 #
-# A missing tool fails, never skips. No errexit: each level records its own failure,
-# so one broken playbook does not hide the state of the rest.
+# A missing tool fails, never skips. No errexit: each level records its own
+# failure, so one broken playbook does not hide the state of the rest.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
@@ -89,7 +90,7 @@ while IFS= read -r line; do
 		in_deps=true
 	elif [[ $line =~ ^[^[:space:]#] ]]; then
 		in_deps=false
-	elif $in_deps && [[ $line =~ $re_dep ]]; then
+	elif [[ $in_deps == true && $line =~ $re_dep ]]; then
 		dep_ranges[${BASH_REMATCH[1]}]=${BASH_REMATCH[2]}
 	fi
 done <galaxy.yml
@@ -124,11 +125,12 @@ if [[ -z $hub || $hub != "$agent" ]]; then
 fi
 ((fail == 0)) && green "  ok  ${#req_ranges[@]} collections, beszel $hub"
 
-# The playbooks name their roles by FQCN, and ansible resolves those only through a
-# collections path - the repo root BEING the collection root is not enough. Stage a
-# symlink at <path>/ansible_collections/<ns>/<name> so a syntax-check resolves
-# fabbrito.infra.* against the working tree, uncommitted edits included. `make deps`
-# installs the third-party collections into the same tree.
+# The playbooks name their roles by FQCN, and ansible resolves those only
+# through a collections path - the repo root BEING the collection root is not
+# enough. Stage a symlink at <path>/ansible_collections/<ns>/<name> so a
+# syntax-check resolves fabbrito.infra.* against the working tree, uncommitted
+# edits included. `make deps` installs the third-party collections into the same
+# tree.
 staged='.collections/ansible_collections/fabbrito'
 mkdir -p "$staged" || exit 1
 ln -sfn "$PWD" "$staged/infra" || exit 1
@@ -151,8 +153,8 @@ done
 bold ''
 bold '==> ansible-lint'
 if lint_bin=$(mise which ansible-lint) && [[ -x $lint_bin ]]; then
-	# The whole tree, not just playbooks/: here the roles are the product, and the
-	# galaxy rules only fire when galaxy.yml is in scope. Dropping
+	# The whole tree, not just playbooks/: here the roles are the product, and
+	# the galaxy rules only fire when galaxy.yml is in scope. Dropping
 	# ANSIBLE_COLLECTIONS_PATH makes this the check that galaxy.yml's SHIPPED
 	# dependency list resolves, not requirements.yml's copy; ansible-lint stages
 	# its own copy and warns on two installs if ours stays exported.
