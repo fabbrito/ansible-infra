@@ -62,6 +62,68 @@ if [[ $oldest != "$min_core" ]]; then
 fi
 green "  ok  $cur_core"
 
+# Values kept twice by hand must agree. The collections: galaxy.yml's
+# dependencies ship, requirements.yml's install here - a range in one alone
+# lints against what a consumer never gets. Names come from the files, so a new
+# collection needs no edit here.
+bold ''
+bold '==> pairs'
+declare -A req_ranges dep_ranges
+re_req_name='^[[:space:]]*- name: ([^[:space:]]+)'
+re_req_ver='^[[:space:]]+version: "([^"]+)"'
+name=''
+while IFS= read -r line; do
+	if [[ $line =~ $re_req_name ]]; then
+		name=${BASH_REMATCH[1]}
+	elif [[ -n $name && $line =~ $re_req_ver ]]; then
+		req_ranges[$name]=${BASH_REMATCH[1]}
+		name=''
+	fi
+done <requirements.yml
+
+# The dependencies map runs until the next top-level key.
+re_dep='^[[:space:]]+([^:[:space:]]+): "([^"]+)"'
+in_deps=false
+while IFS= read -r line; do
+	if [[ $line == 'dependencies:'* ]]; then
+		in_deps=true
+	elif [[ $line =~ ^[^[:space:]#] ]]; then
+		in_deps=false
+	elif $in_deps && [[ $line =~ $re_dep ]]; then
+		dep_ranges[${BASH_REMATCH[1]}]=${BASH_REMATCH[2]}
+	fi
+done <galaxy.yml
+
+if ((${#req_ranges[@]} == 0)); then
+	red '  requirements.yml: no collection with a version parsed'
+	fail=$((fail + 1))
+fi
+for name in "${!req_ranges[@]}"; do
+	if [[ ${dep_ranges[$name]:-} != "${req_ranges[$name]}" ]]; then
+		red "  FAIL $name: requirements.yml ${req_ranges[$name]}," \
+			"galaxy.yml ${dep_ranges[$name]:-absent}"
+		fail=$((fail + 1))
+	fi
+done
+for name in "${!dep_ranges[@]}"; do
+	if [[ ! -v req_ranges[$name] ]]; then
+		red "  FAIL $name: in galaxy.yml, absent from requirements.yml"
+		fail=$((fail + 1))
+	fi
+done
+
+# Beszel's hub and agent are one release: a mixed pair is unsupported.
+monitoring_defaults='roles/monitoring/defaults/main.yml'
+hub=$(sed -nE 's/^monitoring_hub_version: "?([^" ]+)"?.*/\1/p' \
+	"$monitoring_defaults")
+agent=$(sed -nE 's/^monitoring_agent_version: "?([^" ]+)"?.*/\1/p' \
+	"$monitoring_defaults")
+if [[ -z $hub || $hub != "$agent" ]]; then
+	red "  FAIL beszel: hub '$hub', agent '$agent'"
+	fail=$((fail + 1))
+fi
+((fail == 0)) && green "  ok  ${#req_ranges[@]} collections, beszel $hub"
+
 # The playbooks name their roles by FQCN, and ansible resolves those only through a
 # collections path - the repo root BEING the collection root is not enough. Stage a
 # symlink at <path>/ansible_collections/<ns>/<name> so a syntax-check resolves
