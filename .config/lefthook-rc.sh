@@ -9,6 +9,10 @@ if ! command -v mise >/dev/null 2>&1; then
 fi
 # PATH alone, like base.mk: no eval of generated shell. mise's [env] is a
 # repo's own business.
-mise_path=$(mise bin-paths | paste -sd: -) || exit 1
-PATH="$mise_path:$PATH"
+mise_path=$(mise bin-paths) || exit 1
+if [ -z "$mise_path" ]; then
+	echo 'lefthook-rc: no pinned tool is installed - make deps' >&2
+	exit 1
+fi
+PATH="$(echo "$mise_path" | paste -sd: -):$PATH"
 export PATH

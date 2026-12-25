@@ -17,3 +17,6 @@ pre-commit:
       glob: &ansible ["**/*.{yml,yaml,j2,cfg}", ".ansible-lint", ".config/ansible-lint/*.py"]
       file_types: &file [not symlink]
       run: scripts/lint.sh
+    # No glob: the script holds the names, and reads the whole index.
+    - name: refuse-secrets
+      run: scripts/refuse-secrets.sh

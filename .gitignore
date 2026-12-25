@@ -20,14 +20,20 @@ node_modules/
 .vault_pass*
 vault.y*ml
 *.vault.y*ml
+*.decrypted*
 *.pem
 *.key
+*.crt
+*.cer
 *.p12
 *.pfx
 id_rsa*
+id_dsa*
+id_ecdsa*
 id_ed25519*
 .env
 .env.*
+*.env
 !.env.example
 
 # Editors / OS
@@ -36,6 +42,9 @@ id_ed25519*
 .idea/
 .vscode/
 Thumbs.db
+
+# Personal hook overrides, read by lefthook when present
+lefthook-local.yml
 
 # Local scratch
 /tmp/

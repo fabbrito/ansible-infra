@@ -35,10 +35,10 @@ hint() {
 # which base.mk takes from gh.
 github_latest() {
 	local auth=()
-	[[ -n ${GITHUB_TOKEN:-} ]] &&
-		auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
-	curl -fsS "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" |
-		jq -r .tag_name
+	[[ -n ${GITHUB_TOKEN:-} ]] && auth=(-H @-)
+	# The token by stdin: an argument is any process's to read.
+	curl -fsS "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" \
+		<<<"Authorization: Bearer ${GITHUB_TOKEN:-}" | jq -r .tag_name
 }
 
 pypi_latest() {
@@ -55,7 +55,8 @@ published/collections/index/$1/versions/?limit=1&ordering=-version" |
 echo '==> by hand (hints only)'
 # The shape is checked first: an extra or missing tab shifts every column, and
 # `read` would hand a path to a lookup as a repo.
-while IFS= read -r line; do
+# The last row may lack its newline.
+while IFS= read -r line || [[ -n $line ]]; do
 	[[ -z $line || $line == '#'* ]] && continue
 	tabs=${line//$'\t'/}
 	if ((${#line} - ${#tabs} != 4)); then

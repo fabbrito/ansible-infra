@@ -21,15 +21,17 @@ deps:: ## install the pinned tools and collections
 	mise install
 
 # Hooks do not travel with the tree. mise exec installs lefthook if make deps
-# has not run.
+# has not run. lefthook refuses while core.hooksPath, another hook tool's
+# leftover, is set.
 hooks: ## install lefthook's hooks for this clone
-	@git config --unset core.hooksPath || true
+	@git config --unset-all core.hooksPath || true
 	mise exec -- lefthook install
 	@echo 'hooks enabled - skip one commit with LEFTHOOK=0'
 
 ##@ Gate
 
-# The whole tree, plain commands, not `lefthook run`. Double-colon: lanes append.
+# The whole tree, plain commands, not `lefthook run`. Double-colon: lanes
+# append.
 .PHONY: check fmt
 
 check:: ## every lane over the whole tree, read only
@@ -67,14 +69,22 @@ bump-mise:
 preview-mise:
 	mise outdated --bump --no-global
 
+# Unauthenticated, GitHub allows 60 API calls an hour: gh's token, or none when
+# gh fails, its stderr saying why. The first use overwrites the variable: one
+# call, one warning a run.
+gh_token = $(eval gh_token := $$(shell gh auth token || \
+	echo 'no token from gh: going on at 60 GitHub API calls an hour; gh auth login, or set GITHUB_TOKEN' >&2))$(gh_token)
+
 # Pins no tool bumps - an installer's version, a hand-kept URL - in
 # .config/upgrade-pins.tsv: a changelog to read, never a write.
-upgrade-hints: export GITHUB_TOKEN ?= $(shell gh auth token 2>/dev/null)
+upgrade-hints: export GITHUB_TOKEN ?= $(gh_token)
 upgrade-hints:
 	.config/upgrade-hints.sh
 
-# The diff is the bumps: untracked files are in no diff. One line - a `test ... ||`
-# alone is a syntax error, make giving each line its own shell.
+# The diff is the bumps: untracked files are in no diff. A git that fails prints
+# nothing, as a clean tree does: its status is checked first. One shell - make
+# gives each line its own.
 upgrade-guard:
-	@test -z "$$(git status --porcelain --untracked-files=no)" || \
+	@changes=$$(git status --porcelain --untracked-files=no) || exit; \
+		[[ -z $$changes ]] || \
 		{ echo 'upgrade: the tree is dirty; commit first' >&2; exit 1; }

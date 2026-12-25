@@ -3,7 +3,8 @@
 # out. shellcheck cannot walk, so it takes shfmt's list.
 check::
 	shfmt -i 0 -ci -d .
-	@mapfile -t f < <(shfmt -f .); if (($${#f[@]})); then shellcheck -x "$${f[@]}"; fi
+	@mapfile -t files < <(shfmt -f .); wait $$! || exit; \
+		if (($${#files[@]})); then shellcheck -x "$${files[@]}"; fi
 
 fmt::
 	shfmt -i 0 -ci -w .
