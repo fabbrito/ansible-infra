@@ -45,9 +45,10 @@ preview-repo:
 ##@ Local checks
 
 # The gate is make's: base.mk's check:: and each template's, then this
-# repo's ansible lane. Plain commands, not `lefthook run`: a hook is for git.
+# repo's own. Plain commands, not `lefthook run`: a hook is for git.
 # fmt has no ansible lane - ansible-lint never runs with --fix.
 check::
+	./scripts/refuse-secrets.sh
 	./scripts/lint.sh
 
 .PHONY: check-codes
