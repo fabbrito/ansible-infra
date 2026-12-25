@@ -69,6 +69,8 @@ latest_tag() {
 	while IFS= read -r t; do
 		[[ $t =~ $re ]] && tags+=("$t")
 	done < <(crane ls "$1")
+	# A listing cut short would offer an older tag as the newest.
+	wait $! || return 1
 	((${#tags[@]})) || return 1
 	newest "${tags[@]}"
 }
@@ -88,7 +90,7 @@ bump_image() {
 	local note=''
 	if [[ -z $new ]]; then
 		if ! new=$(latest_tag "$repo" "$cur"); then
-			echo "  $label: no tags shaped like $cur" >&2
+			echo "  $label: $repo: lookup failed, or no tag like $cur" >&2
 			fail=1
 			return
 		fi
@@ -123,13 +125,18 @@ bump_image() {
 	fi
 }
 
+if [[ ! -r $pins ]]; then
+	echo "upgrade-tooling: cannot read $pins" >&2
+	exit 1
+fi
 if ! crane version >/dev/null 2>&1; then
 	echo "upgrade-tooling: needs crane (mise's: make deps)" >&2
 	exit 1
 fi
 
 echo '==> images'
-while IFS=$'\t' read -r kind label file var repo leader; do
+# The last row may lack its newline.
+while IFS=$'\t' read -r kind label file var repo leader || [[ -n $kind ]]; do
 	[[ -z $kind || $kind == '#'* ]] && continue
 	cur=$(tag "$file" "$var")
 	if [[ -z $cur ]]; then
