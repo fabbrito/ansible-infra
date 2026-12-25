@@ -17,7 +17,8 @@ formatter.
 - A task handling a secret: `no_log: true`, and the secret by file, stdin or environment, never an argument: the host's
   process list shows those.
 - A rendered file opens with `# Rendered by Ansible - do not edit on host` and its source path. One an operator pastes,
-  like the seed, is ASCII only: a mis-encoded byte voids the whole file.
+  like the seed, is ASCII only: a mis-encoded byte voids the whole file. Changed seed bytes get a CHANGELOG line: on
+  some providers they mean new SSH host keys (ADR-0018).
 - Collection dependencies: `galaxy.yml` and `requirements.yml` together. Core floor: `meta/runtime.yml`.
 
 ## Converge

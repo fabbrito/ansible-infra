@@ -23,8 +23,10 @@ A timestamp identity lost: it would re-apply the seed on every accidental regene
 
 ## Cost
 
-Break-glass on a board needs physical access to the card. A VM carries two sudo-capable accounts. The seed is read once,
-so changing it later changes nothing on a running VM.
+Break-glass on a board needs physical access to the card. A VM carries two sudo-capable accounts. The seed is read once
+per instance identity, which on a VM is the provider's: most never change it, but one that hashes the user-data into it
+re-runs a changed seed at the next boot, with new SSH host keys. So a release that changes the rendered bytes says so in
+the changelog.
 
 ## Reverses
 

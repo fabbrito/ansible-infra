@@ -6,7 +6,8 @@
 
 A host is a Debian-family machine on systemd: Ubuntu or Debian at or above a per-distribution floor, Raspberry Pi OS
 passing as Debian. The consumer declares each host a VM or a board. A pre-flight role refuses anything else before
-another role changes the host.
+another role changes the host. A role that never reads the kind may run alone on a Debian-family host that is neither,
+without the pre-flight; there is no third kind.
 
 Architecture means the userland, as the package manager reports it; packages install for that. ARMv6 is refused on the
 kernel's architecture, the one fact that tells the truth there. Board-only work keys on the declared kind, and a board's

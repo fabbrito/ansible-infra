@@ -7,8 +7,10 @@
 ansible-playbook fabbrito.infra.seed -e target=<host> -e seed_output_dir=<dir>
 ```
 
-The seed is read once, on first boot. Changing it later changes nothing on a running VM; on a board, bump
-`seed_generation` and boot to apply it again.
+The seed is read once per instance identity, on boot. On a board, bump `seed_generation` and boot to apply it again. On
+a VM the provider sets the identity: most keep it for the VM's life, so a later change does nothing. Where it is a hash
+of the user-data, a change makes the next boot a first boot: the seed runs again and the host gets new SSH host keys, so
+expect a `known_hosts` mismatch.
 
 ## Board
 
@@ -19,8 +21,7 @@ overwrite ours or strip sudo from the user: skip it.
 ## VM
 
 `user-data` only: the provider serves its own `meta-data`. Paste the file into the provider's user-data field when
-creating the instance. The field is read at create time; most providers ignore an edit after that. Where the provider
-has a CLI, its file flag skips the clipboard altogether.
+creating the instance. Where the provider has a CLI, its file flag skips the clipboard altogether.
 
 | Provider      | Console                                                    | CLI                                              |
 | ------------- | ---------------------------------------------------------- | ------------------------------------------------ |

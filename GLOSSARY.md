@@ -31,7 +31,8 @@ can, by hand. Never a bare "pin" where the consumer's could be meant. _Avoid_: d
 them.
 
 **Host**: A long-lived Debian-family machine, x86 or ARM, that a consumer converges: a cloud VM or a board. Its
-`host_kind` says which. _Avoid_: server, machine, instance, device, node
+`host_kind` says which; one that is neither may run only roles that never read it (ADR-0017). _Avoid_: server, machine,
+instance, device, node
 
 **VM**: A host with `host_kind: vm` - a cloud or hypervisor instance, reached over the network through a provider that
 injects its first key. There is no console we control.
