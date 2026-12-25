@@ -1,0 +1,6 @@
+# templates/actions: copy to .github/actionlint.yaml. A runner label GitHub
+# hosts that this actionlint does not know yet: declared, or check.yml's
+# runs-on fails the lint. Drop a line once actionlint ships the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04-arm

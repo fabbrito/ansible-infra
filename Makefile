@@ -1,6 +1,7 @@
 include .config/make/base.mk # mise's tools on PATH; first, so every recipe's
 include .config/make/dprint.mk
 include .config/make/shell.mk
+include .config/make/actions.mk
 .DEFAULT_GOAL := help # base.mk defines `deps` first
 
 # Delegates to scripts/ and lefthook. No converge targets: this repo

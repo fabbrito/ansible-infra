@@ -8,6 +8,7 @@ extends:
   - .config/lefthook/base.yml
   - .config/lefthook/dprint.yml
   - .config/lefthook/shell.yml
+  - .config/lefthook/actions.yml
 
 # ansible is whole tree: a role change breaks a playbook the commit never
 # touched. Every ansible command goes through lint.sh, which guards stdio once.
