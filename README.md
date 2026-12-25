@@ -159,13 +159,14 @@ loudly or, for an optional feature keyed on it, skips that feature - which one i
 
 **Optional - absent, the feature it keys is off**
 
-| Var                                                | Effect when absent                                                                                                                                                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ghcr_pull_token`                                  | `docker` is plain Docker, with no registry login.                                                                                                                                                             |
-| `ghcr_login_username`                              | Required whenever the token is set - asserted.                                                                                                                                                                |
-| `rclone_crypt_password` + `rclone_crypt_password2` | No `r2crypt` wrapper is rendered and backups write to the plain remote. Both or neither - asserted. See docs/rclone/encryption.md.                                                                            |
-| `os_hostname_domain`                               | `os` does not name the box at all - the provider's name stands. Set it, and the box becomes `<inventory key>.<domain>`. Override the derivation per host with `os_hostname`; naming happens if either is set. |
-| `tailscale_auth_key`                               | `tailscale` installs and does not join: the operator runs `tailscale up`. Set, a host off the tailnet joins, so use a reusable key; a joined host, or one an operator took down, is left as it is.            |
+| Var                                                  | Effect when absent                                                                                                                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ghcr_pull_token`                                    | `docker` is plain Docker, with no registry login.                                                                                                                                                             |
+| `ghcr_login_username`                                | Required whenever the token is set - asserted.                                                                                                                                                                |
+| `rclone_crypt_password` + `rclone_crypt_password2`   | No `r2crypt` wrapper is rendered and backups write to the plain remote. Both or neither - asserted. See docs/rclone/encryption.md.                                                                            |
+| `os_hostname_domain`                                 | `os` does not name the box at all - the provider's name stands. Set it, and the box becomes `<inventory key>.<domain>`. Override the derivation per host with `os_hostname`; naming happens if either is set. |
+| `tailscale_auth_key`                                 | `tailscale` installs and does not join: the operator runs `tailscale up`. Set, a host off the tailnet joins, so use a reusable key; a joined host, or one an operator took down, stays joined or down.        |
+| `tailscale_advertise_routes`, `tailscale_accept_dns` | `tailscale` leaves the host's routes and DNS as they are. Set, they apply on every converge, to a joined host too; `[]` withdraws every route. Approve routes in the admin console.                           |
 
 **Required once a host joins the group that needs it**
 

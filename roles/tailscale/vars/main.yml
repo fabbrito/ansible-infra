@@ -10,3 +10,31 @@ tailscale_keyed: "{{ tailscale_auth_key | default('') | length > 0 }}"
 tailscale_backend_state: >-
   {{ (tailscale_status.stdout | default('{}', true) | from_json).BackendState
      | default('') }}
+
+tailscale_routes_flag: >-
+  {{ ['--advertise-routes=' ~ tailscale_advertise_routes | join(',')]
+     if tailscale_advertise_routes is defined else [] }}
+
+tailscale_routes_valid: >-
+  {{ tailscale_advertise_routes is not defined
+     or (tailscale_advertise_routes is sequence
+         and tailscale_advertise_routes is not string
+         and tailscale_advertise_routes is not mapping
+         and tailscale_advertise_routes | map('string')
+             | reject('match', '^[0-9a-fA-F:.]+/[0-9]+$') | length == 0
+         and tailscale_advertise_routes
+             | intersect(['0.0.0.0/0', '::/0']) | length == 0) }}
+
+# Lazy: read from whichever prefs probe ran last. The two default routes are
+# --advertise-exit-node's, kept in the same list.
+tailscale_routes_now: >-
+  {{ (tailscale_prefs.stdout | from_json).AdvertiseRoutes | default([], true)
+     | reject('in', ['0.0.0.0/0', '::/0']) | sort }}
+tailscale_dns_now: "{{ (tailscale_prefs.stdout | from_json).CorpDNS }}"
+tailscale_routes_drift: >-
+  {{ tailscale_advertise_routes is defined
+     and tailscale_routes_now != tailscale_advertise_routes | default([])
+        | map('lower') | unique | sort }}
+tailscale_dns_drift: >-
+  {{ tailscale_accept_dns is defined
+     and tailscale_dns_now != tailscale_accept_dns | default(false) | bool }}
