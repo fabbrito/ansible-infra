@@ -28,6 +28,9 @@ Nothing to set. Try one host first: a dry run, then two converges, the second at
 - `caddy`: a reload that failed is retried by the next converge, and `--check` reports it. Before, an unchanged
   Caddyfile notified nothing and caddy kept its old config. Not caught: a failed reload that only a renewed certificate
   needed.
+- `tailscale`: the auth key goes in on stdin. Before, the host's process list showed it while the join waited: rotate a
+  reusable key used on a host others log in to.
+- `tailscale`: a join that fails says why. Before, the reason was hidden with the key.
 
 ## 2.6.0
 

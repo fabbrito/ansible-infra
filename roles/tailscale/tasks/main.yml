@@ -52,18 +52,32 @@
 # The join is an optional feature keyed on its secret (ADR-0015, ADR-0021).
 # Running is joined; Stopped is an operator's `tailscale down`, which a
 # converge does not undo. DNS stays the host's: resolving through the tailnet
-# would make it a door the host cannot do without. no_log: the key is in argv.
+# would make it a door the host cannot do without. The key goes in on stdin: an
+# argument would show in the host's process list for as long as the join waits.
 - name: Join the tailnet
   ansible.builtin.command:
     argv: >-
-      {{ ['tailscale', 'up', '--auth-key=' ~ tailscale_auth_key,
+      {{ ['tailscale', 'up', '--auth-key=file:/dev/stdin',
           '--accept-dns=false', '--timeout=120s'] + tailscale_up_args }}
+    stdin: "{{ tailscale_auth_key }}"
+  register: tailscale_join
   changed_when: true
+  failed_when: false # the assert below fails it, with the reason
   no_log: true
   when:
     - not ansible_check_mode
     - tailscale_keyed
     - tailscale_backend_state not in ['Running', 'Stopped']
+
+# no_log hides the reason too, so it is said here, without the key.
+- name: Assert the join
+  ansible.builtin.assert:
+    that: tailscale_join.rc == 0
+    fail_msg: >-
+      `tailscale up` failed: {{ (tailscale_join.stderr | default('', true)
+      or tailscale_join.msg | default('')) | replace(tailscale_auth_key, '<key>') }}
+    quiet: true
+  when: tailscale_join is not skipped
 
 - name: Report a host left for the operator to join
   ansible.builtin.debug:
