@@ -7,7 +7,7 @@
 # cat are the fix.
 #
 # Formatters are lanes. The golden render, ansible-test sanity and the
-# collection build are release legs (scripts/release.sh).
+# collection build are CI's (.github/workflows/check.yml).
 #
 # A collection, not a control node: no inventory, no host, so the consumer's
 # dry-run leg has no equivalent here. README.md, "Where the gate lives".
@@ -123,7 +123,21 @@ if [[ -z $hub || $hub != "$agent" ]]; then
 	red "  FAIL beszel: hub '$hub', agent '$agent'"
 	fail=$((fail + 1))
 fi
-((fail == 0)) && green "  ok  ${#req_ranges[@]} collections, beszel $hub"
+
+# A merge that moves galaxy.yml's version publishes it (release.yml). The notes
+# are rendered here too: past the merge, a failure is a release that is stuck.
+version=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' galaxy.yml)
+newest=$(sed -nE '/^## [0-9]/{s/^## //p;q}' CHANGELOG.md)
+if [[ -z $version || $version != "$newest" ]]; then
+	red "  FAIL version: galaxy.yml '$version' (needs x.y.z)," \
+		"CHANGELOG.md '$newest'"
+	fail=$((fail + 1))
+elif ! scripts/notes.sh "$version" >/dev/null; then
+	red "  FAIL version: no release notes for $version"
+	fail=$((fail + 1))
+fi
+((fail == 0)) &&
+	green "  ok  ${#req_ranges[@]} collections, beszel $hub, version $version"
 
 # The playbooks name their roles by FQCN, and ansible resolves those only
 # through a collections path - the repo root BEING the collection root is not

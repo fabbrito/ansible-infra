@@ -1,7 +1,7 @@
 # The commit gate: repokit's templates, copied into .config/lefthook/ and owned
 # here. Message policy is .config/commitlint.config.mjs. The goldens and sanity are
-# not lanes - too slow to sit between you and a commit; `make test` /
-# `make sanity`.
+# not lanes - too slow to sit between you and a commit; CI runs them, or
+# `make test` / `make sanity`.
 # This repo's own jobs go below - never a name a template uses: the extended
 # job wins.
 extends:
@@ -15,7 +15,7 @@ extends:
 pre-commit:
   jobs:
     - name: ansible
-      glob: &ansible ["**/*.{yml,yaml,j2,cfg}", ".ansible-lint", ".config/ansible-lint/*.py"]
+      glob: &ansible ["**/*.{yml,yaml,j2,cfg}", ".ansible-lint", ".config/ansible-lint/*.py", "CHANGELOG.md"]
       file_types: &file [not symlink]
       run: scripts/lint.sh
     # No glob: the script holds the names, and reads the whole index.

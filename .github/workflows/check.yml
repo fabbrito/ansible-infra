@@ -1,0 +1,64 @@
+# The gate where no clone can skip it (LEFTHOOK=0): every lane, then the legs
+# too slow for a commit. release.yml calls it on what it is about to tag. The
+# ruleset requires this job by name, `check`. No secrets; the token reads.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+# None by default: the job names what it needs.
+permissions: {}
+
+# github.workflow is the caller's: a release's run never queues behind main's.
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check
+    # Arm: free on a public repo, and faster than x64 there. Every pin needs an
+    # arm64 build - mise refuses a tool without one.
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The PR's commits, for commitlint.
+          fetch-depth: 0
+      # Runtimes are the machine's locally, set up here, before mise: its npm
+      # tools install with node, its pypi ones with uv. No
+      # cache: an earlier run leaves nothing in what gates a release.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          cache: false
+      - run: make deps
+      - run: make check
+      # A stamp the release would refuse fails here, before the merge.
+      - run: scripts/unreleased.sh
+      - run: make test
+      - run: make sanity
+      - run: make build-check
+      # The hook's rules on each commit the PR brings. The shas go through env,
+      # never into the script: no PR field is ever run as code.
+      - name: commitlint
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          commitlint --strict -g .config/commitlint.config.mjs
+          --from "$BASE" --to "$HEAD"

@@ -46,7 +46,7 @@ and a hint is all it ever gets. Image tags are `.config/upgrade-images.tsv`'s: b
 
 The gate is lanes matching paths by glob. A file no lane matches is never checked, so a new kind of file means a lane. A
 missing tool fails: a skipped lane is not a green commit. The goldens and `ansible-test sanity` are not lanes - too slow
-to sit between you and a commit; they are `make test` and `make sanity`, and `make release` runs both. There is no CI.
+to sit between you and a commit; they are `make test` and `make sanity`, and CI runs both on every pull request.
 
 ## Roles
 
@@ -112,9 +112,9 @@ A template change with no golden diff changed nothing, or has no fixture.
 
 ## Releases
 
-- `make release VERSION=x.y.z` stamps `galaxy.yml`, gates on every leg and tags; `make publish` pushes and cuts the
-  release. `DRY_RUN=1` on both.
-- `galaxy.yml` version, `CHANGELOG.md` heading and the tag move together: write the CHANGELOG first.
+- A release is a merged PR: it stamps `galaxy.yml` and turns the CHANGELOG's `## Unreleased` into `## x.y.z`. CI gates
+  the merge, tags it and publishes that section as the notes; `scripts/notes.sh x.y.z` previews them.
+- Any other PR writes under `## Unreleased`, and leaves the version alone.
 - Contract change - new required var, unsafe default, renamed role: major, under "Changed". A var only a new opt-in role
   reads: minor, under "Added".
 - Collection deps: `galaxy.yml` and `requirements.yml` together. Core floor: `meta/runtime.yml` and `scripts/lint.sh`.

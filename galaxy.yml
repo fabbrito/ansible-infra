@@ -57,9 +57,10 @@ build_ignore:
   - dprint.json
   - AGENTS.md
   - CLAUDE.md
-  # Both configure this repo's authoring, like AGENTS.md.
+  # This repo's authoring, like AGENTS.md.
   - CONTEXT.md
   - docs/agents
+  - docs/REPOSITORY.md
   - Makefile
   - lefthook.yml
   - mise.toml

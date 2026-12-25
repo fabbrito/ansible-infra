@@ -57,9 +57,9 @@ check-codes: ## Sweep for plan labels (manual, not in check)
 	./scripts/check-codes.sh
 
 
-##@ Release legs
+##@ CI legs
 
-# Out of check: a cold sanity run builds a venv per Python.
+# Too slow for a commit: check.yml runs them on every PR.
 .PHONY: sanity
 sanity: ## ansible-test sanity against a staged copy of the working tree
 	./scripts/sanity.sh
@@ -73,17 +73,6 @@ test: ## Render the golden fixtures and diff against tests/golden/expected
 golden-update: ## Accept the current render as the expectation (READ THE DIFF)
 	./scripts/golden.sh --update
 
-##@ Release
-
 .PHONY: build-check
 build-check: ## Build the collection and inspect what the tarball ships
 	./scripts/build-check.sh
-
-# The whole release gate, there being no CI. Commit and tag stay local.
-.PHONY: release
-release: ## Stamp, gate, commit and tag - VERSION=x.y.z [DRY_RUN=1]
-	./scripts/release.sh $(if $(DRY_RUN),--dry-run) $(VERSION)
-
-.PHONY: publish
-publish: ## Send main and the tag up, then the GitHub release [DRY_RUN=1]
-	./scripts/publish.sh $(if $(DRY_RUN),--dry-run)

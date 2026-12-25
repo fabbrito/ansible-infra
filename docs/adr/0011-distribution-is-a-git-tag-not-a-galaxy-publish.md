@@ -27,14 +27,14 @@ the pin exists to prevent.
 already makes adopting a version a deliberate act.
 
 **A tag can be repointed; a published version cannot.** That freedom was used twice before this repository went public
-and is now spent. A published tag is frozen by policy rather than by a registry, and the next correction is a new
-version - the same discipline, enforced by us instead of by the registry.
+and is now spent. A published tag is frozen by the forge's settings rather than by a registry, and the next correction
+is a new version.
 
 **Each install re-clones** from the forge where a registry would serve a cached artifact. Negligible at this size, and a
 consumer's dependency step already pays the same cost for its other collections.
 
-There is no release infrastructure to maintain: no namespace, no API token, no publish step per version, and no importer
-acting as a validation gate whose rules the local gate does not model.
+No registry to maintain: no namespace, no API token, and no importer acting as a validation gate whose rules the local
+gate does not model.
 
 ## Reverses
 

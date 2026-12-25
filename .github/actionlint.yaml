@@ -4,3 +4,10 @@
 self-hosted-runner:
   labels:
     - ubuntu-26.04-arm
+# `$/`, this repo's own workflow at the running commit, is newer than this
+# actionlint; `./` is no pin to GitHub's sha policy. Drop once
+# actionlint knows `$/`.
+paths:
+  .github/workflows/release.yml:
+    ignore:
+      - 'reusable workflow call "\$/\.github/workflows/check\.yml"'

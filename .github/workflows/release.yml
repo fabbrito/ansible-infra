@@ -1,0 +1,64 @@
+# A merge that stamps a new version in galaxy.yml is a release: gated again,
+# then tagged and published. Any other push to main stops at `version`. After a
+# failed run the next push publishes that version, from its own commit: a fix
+# goes in that version's CHANGELOG section. Re-run a failed run by hand only while
+# main's workflows are unchanged: GITHUB_TOKEN may not release a commit whose
+# workflows differ from main's.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One at a time, none cancelled midway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      # Empty when galaxy.yml's version is already released.
+      new: ${{ steps.read.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: scripts/unreleased.sh >>"$GITHUB_OUTPUT"
+
+  check:
+    needs: version
+    if: needs.version.outputs.new != ''
+    uses: $/.github/workflows/check.yml
+    permissions:
+      contents: read
+
+  # The only job that writes, so it runs no tool the gate installed. No draft:
+  # only a published release reads as the latest.
+  publish:
+    needs: [version, check]
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # One call makes the tag and the release: no tag is left without one.
+      - name: tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.new }}
+        run: |
+          scripts/notes.sh "$VERSION" >"$RUNNER_TEMP/notes.md" || exit 1
+          gh release create "v$VERSION" --target "$GITHUB_SHA" \
+            --title "fabbrito.infra v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"
