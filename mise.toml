@@ -1,7 +1,7 @@
 # This repo's own tools; the gate's are repokit's copies in .config/mise/conf.d/.
 # Runtimes - uv, python, node - are the machine's (global mise), never pinned.
 # Pinned: a formatter or linter that drifts turns a green tree red with no edit.
-# A bump is a version here and `make hooks`.
+# A bump is a version here and `make deps`.
 min_version = "2026.9"
 
 [tools]

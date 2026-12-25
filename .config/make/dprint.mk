@@ -20,7 +20,10 @@ preview: preview-dprint
 bump-dprint:
 	dprint config update --yes --reload=plugins --minimum-dependency-age P1D
 
-# The dry run prints the whole new config after the list: the list alone.
+# The dry run prints the whole new config after the list: the list alone,
+# or all of it when dprint fails.
 preview-dprint:
-	@NO_COLOR=1 dprint config update --dry-run --minimum-dependency-age P1D 2>&1 | \
-		sed -n '/^Would update/p'
+	@out=$$(NO_COLOR=1 dprint config update --dry-run \
+		--minimum-dependency-age P1D 2>&1) || \
+		{ rc=$$?; echo "$$out" >&2; exit "$$rc"; }; \
+		sed -n '/^Would update/p' <<<"$$out"
