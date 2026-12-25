@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-# Ansible refuses non-blocking stdio; pipe through cat (AGENTS.md > Shell).
+# Ansible refuses non-blocking stdio; pipe through cat (docs/style/shell.md).
 exec </dev/null > >(cat) 2>&1
 
 # The path is lint.sh's only one: without it galaxy counts a copy in

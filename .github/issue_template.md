@@ -1,9 +1,10 @@
-<!-- Terse. Delete any section with nothing to add. Public: no secrets, hostnames, IPs or consumer
-names. -->
+<!-- Terse. Delete any section with nothing to add. Public: no secret, host, session link, chat or local file. Describe the collection, never who runs it.
+
+A paragraph or a bullet is one line, however long: GitHub shows a line break here as one. -->
 
 ## What
 
-<!-- The bug, or what changes for a consumer. -->
+<!-- The bug, or the change in behaviour. -->
 
 ## Why
 

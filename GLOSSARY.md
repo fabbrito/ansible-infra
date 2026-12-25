@@ -1,7 +1,7 @@
-# Context
+# Glossary
 
 The vocabulary this repo uses, and what each word means _here_. It is a glossary and nothing else - the mechanics live
-in the roles, the reasoning in `docs/adr/`, and the rules an author must uphold in `AGENTS.md`.
+in the roles, the reasoning in `docs/adr/`, and the rules an author must uphold in `AGENTS.md` and `docs/style/`.
 
 Use these words in issues, plans, comments, docs and role names. Where a near-synonym means something else here, the
 entry says so.
@@ -17,10 +17,13 @@ repo: client, downstream, controller - "client" also means the authoring team's 
 of the edge, so all three stay legal in those senses.
 
 **Contract**: The vars that cross roles and therefore carry no role prefix. The consumer sets them; this layer only
-reads them. Adding one is a breaking change. _Avoid_: global var, shared var
+reads them. Adding a required one is a breaking change. _Avoid_: global var, shared var
 
 **Pin**: The git tag a consumer resolves this collection at. Upgrades are a chosen act, so a pin never names a branch.
 _Avoid_: version, dependency
+
+**Tool pin**: The exact version of a tool, image or package this repo holds, moved by `make upgrade` or, where no tool
+can, by hand. Never a bare "pin" where the consumer's could be meant. _Avoid_: dependency
 
 ## Hosts and fleets
 
@@ -84,13 +87,13 @@ time, not recovered from. _Avoid_: outage, bricking
 
 ## The gate
 
-**Gate**: The three checks that stand between a change and a converged fleet, in increasing order of truthfulness. Only
-the first runs here, in two tiers: the lanes on every commit, the slow legs on every pull request. _Avoid_: test suite,
-CI (there is no suite; naming one oversells it)
+**Gate**: The checks (ADR-0003) that stand between a change and a converged fleet, in increasing order of truthfulness.
+The static ones run here, in two tiers: the **Lanes** on every commit, and in CI the lanes with the slow legs - sanity,
+the goldens, the collection build - on every pull request and release. _Avoid_: test suite (there is none; naming one
+oversells it), CI (what runs the gate, not the gate)
 
-**Lane**: One group of checks in `lefthook.yml`, matched to the file kinds it grades and run by lefthook. A file no lane
-matches is never checked, so a new kind of file means a new lane. _Avoid_: hook, step (the hook is the engine that runs
-the lanes)
+**Lane**: One check and the files it reads, run by both the hook, over the staged set, and `make check`, over the whole
+tree. A file no lane matches is never checked. _Avoid_: hook, step (the hook is one of the two that run lanes)
 
 **Dry-run**: A check-mode converge against a real host, read for its diff. Not proof, because check mode lies where a
 prerequisite was never really installed - but an unexpected diff is always real. _Avoid_: simulation, preview
@@ -177,7 +180,7 @@ monitoring host binds two, so "the dashboards" for the pair is correct and "the 
 **Dozzle**: The log viewer the monitoring stack ships beside the hub, loopback-bound and with no authentication at all.
 
 **Agent**: The metrics collector a monitored host runs, paired to a hub. Where this repo means the software kind, it
-says _AI agent_ or points at `docs/agents/`.
+says _AI agent_, or it is `AGENTS.md`, which means nothing else.
 
 **Paired**: Of a host, that its agent holds credentials the hub minted for it. A box converges unpaired and stays
 correct. _Avoid_: registered, enrolled

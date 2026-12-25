@@ -7,7 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-# Ansible refuses non-blocking stdio; pipe through cat (AGENTS.md > Shell).
+# Ansible refuses non-blocking stdio; pipe through cat (docs/style/shell.md).
 exec </dev/null > >(cat) 2>&1
 
 red() { printf '\033[0;31m%s\033[0m\n' "$*"; }
@@ -44,7 +44,7 @@ fi
 # silently until someone thinks to name it.
 stowaways=$(printf '%s\n' "$entries" | while IFS= read -r path; do
 	case $path in
-		docs/agents/* | docs/REPOSITORY.md) printf '%s\n' "$path" ;;
+		docs/style/* | docs/REPOSITORY.md) printf '%s\n' "$path" ;;
 		MANIFEST.json | FILES.json | LICENSE | SECURITY.md) ;;
 		README.md | CHANGELOG.md | requirements.yml) ;;
 		docs/* | meta/* | playbooks/* | roles/*) ;;
