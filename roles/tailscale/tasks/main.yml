@@ -1,4 +1,16 @@
 ---
+- name: Assert the declared prefs
+  ansible.builtin.assert:
+    that:
+      - tailscale_routes_valid
+      - tailscale_accept_dns | default(false) | string | lower in ['true', 'false', 'yes', 'no']
+    fail_msg: >-
+      tailscale_advertise_routes must be a list of CIDRs, [] for none, without
+      0.0.0.0/0 or ::/0 (an exit node is `tailscale set --advertise-exit-node`,
+      by hand); tailscale_accept_dns must be true or false. To leave either as
+      the host has it, do not set it.
+    quiet: true
+
 - name: Probe the Tailscale signing key
   ansible.builtin.stat:
     path: "{{ tailscale_keyring }}"
@@ -51,14 +63,16 @@
 
 # The join is an optional feature keyed on its secret (ADR-0015, ADR-0021).
 # Running is joined; Stopped is an operator's `tailscale down`, which a
-# converge does not undo. DNS stays the host's: resolving through the tailnet
-# would make it a door the host cannot do without. The key goes in on stdin: an
-# argument would show in the host's process list for as long as the join waits.
+# converge does not undo. DNS stays the host's unless declared: resolving
+# through the tailnet makes it a door the host cannot do without. Declared prefs
+# go in here too, or `up` refuses. The key goes in on stdin: an argument shows
+# in the host's process list for as long as the join waits.
 - name: Join the tailnet
   ansible.builtin.command:
     argv: >-
       {{ ['tailscale', 'up', '--auth-key=file:/dev/stdin',
-          '--accept-dns=false', '--timeout=120s'] + tailscale_up_args }}
+          '--accept-dns=' ~ (tailscale_accept_dns | default(false) | bool | lower),
+          '--timeout=120s'] + tailscale_routes_flag + tailscale_up_args }}
     stdin: "{{ tailscale_auth_key }}"
   register: tailscale_join
   changed_when: true
@@ -89,14 +103,14 @@
     - not tailscale_keyed
     - tailscale_backend_state not in ['Running', 'Stopped']
 
-# Skipped in --check, where nothing landed.
+# In --check too: skipped, it would register over the first probe, and the prefs
+# below would see a host off the tailnet.
 - name: Read the tailnet state after the join
   ansible.builtin.command: tailscale status --json
   register: tailscale_status
   changed_when: false
   failed_when: false
   check_mode: false
-  when: not ansible_check_mode
 
 # Keyed: on the tailnet. Unkeyed: tailscaled answers, joined or not.
 - name: Assert the tailnet state
@@ -110,3 +124,11 @@
       an expired or spent tailscale_auth_key.
     quiet: true
   when: not ansible_check_mode
+
+# Not on a host off the tailnet: a pref set there makes the operator's own
+# `tailscale up` fail until it names the same one.
+- name: Apply the declared prefs
+  ansible.builtin.include_tasks: prefs.yml
+  when:
+    - tailscale_backend_state in ['Running', 'Stopped']
+    - tailscale_advertise_routes is defined or tailscale_accept_dns is defined

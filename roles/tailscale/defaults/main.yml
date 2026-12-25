@@ -14,8 +14,19 @@ tailscale_repo_url: >-
 tailscale_key_sha256: 3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39
 
 # Flags for `tailscale up` beyond ours, e.g. ["--advertise-tags=tag:server"].
-# Read only on the join: changing them later does not touch a joined host.
+# Read only on the join: changing them later does not touch a joined host. For
+# routes and DNS use the two vars below, which do.
 tailscale_up_args: []
+
+# Applied on every converge, to a host already joined too. Never declared here:
+# unset leaves what the host has (ADR-0021).
+#   tailscale_advertise_routes   CIDRs, e.g. [192.0.2.0/24]; [] withdraws all.
+#                                Any route turns IP forwarding on; an IPv6 one
+#                                is refused where that would cost the host its
+#                                own IPv6 default route. Approve routes in the
+#                                admin console.
+#   tailscale_accept_dns         true takes the tailnet's DNS. A join without it
+#                                keeps the host's own.
 
 # Vault key, set in the consumer, never declared here. Optional (ADR-0021):
 # set, a host off the tailnet joins, so use a reusable key; unset, the role

@@ -1,0 +1,86 @@
+---
+# IPv6 forwarding makes the kernel drop, at once, a default route it learned
+# from a router advertisement, unless the interface has accept_ra 2: a host
+# reached over IPv6 is gone (ADR-0002). systemd-networkd and NetworkManager
+# learn it themselves, with accept_ra 0, and keep it.
+- name: Guard the host's own IPv6 route
+  when: tailscale_advertise_routes | default([]) | select('search', ':') | length > 0
+  block:
+    - name: Read the advertised IPv6 default routes
+      ansible.builtin.command: ip -6 route show default proto ra
+      register: tailscale_ra_routes
+      changed_when: false
+      check_mode: false
+
+    - name: Read whether the kernel keeps them
+      ansible.builtin.command: cat /proc/sys/net/ipv6/conf/{{ item }}/accept_ra
+      loop: "{{ tailscale_ra_routes.stdout | regex_findall('dev (\\S+)') | unique }}"
+      register: tailscale_accept_ra
+      changed_when: false
+      check_mode: false
+
+    - name: Assert forwarding does not cut the host off
+      ansible.builtin.assert:
+        that: tailscale_ra_exposed | length == 0
+        fail_msg: >-
+          An IPv6 route turns on IPv6 forwarding, which drops this host's own
+          IPv6 default route on {{ tailscale_ra_exposed | join(', ') }}. Set
+          net.ipv6.conf.<interface>.accept_ra to 2 there, now and in
+          /etc/sysctl.d, and converge again; or advertise IPv4 routes only.
+        quiet: true
+      vars:
+        tailscale_ra_exposed: >-
+          {{ tailscale_accept_ra.results | selectattr('stdout', 'equalto', '1')
+             | map(attribute='item') }}
+
+# A route advertised without it is a black hole. Left on when the routes go: Docker
+# and others need it too, and none says so.
+- name: Enable IP forwarding for the advertised routes
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-tailscale.conf
+    sysctl_set: true
+  loop:
+    - { name: net.ipv4.ip_forward, match: "[.]" }
+    - { name: net.ipv6.conf.all.forwarding, match: ":" }
+  loop_control:
+    label: "{{ item.name }}"
+  when: >-
+    tailscale_advertise_routes | default([]) | select('search', item.match)
+    | length > 0
+
+# The one read of what this host advertises, approved or not. In --check the
+# set below is skipped, so the drift reports here.
+- name: Read the tailnet prefs
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_prefs
+  changed_when: ansible_check_mode and (tailscale_routes_drift or tailscale_dns_drift)
+  check_mode: false
+
+- name: Set the routes and DNS
+  ansible.builtin.command:
+    argv: >-
+      {{ ['tailscale', 'set'] + tailscale_routes_flag
+         + (['--accept-dns=' ~ tailscale_accept_dns | bool | lower]
+            if tailscale_accept_dns is defined else []) }}
+  changed_when: true
+  when: tailscale_routes_drift or tailscale_dns_drift
+
+- name: Read the tailnet prefs back
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_prefs
+  changed_when: false
+  check_mode: false
+  when: not ansible_check_mode
+
+- name: Assert the tailnet prefs
+  ansible.builtin.assert:
+    that: not (tailscale_routes_drift or tailscale_dns_drift)
+    fail_msg: >-
+      The host advertises {{ tailscale_routes_now }} with tailnet DNS
+      {{ tailscale_dns_now }}, not what tailscale_advertise_routes and
+      tailscale_accept_dns declare. Write each route the way tailscale
+      prints it.
+    quiet: true
+  when: not ansible_check_mode

@@ -10,6 +10,13 @@ that, and the next correction is 1.0.1.
 
 Nothing to set. Try one host first: a dry run, then two converges, the second at `changed=0`.
 
+### Added
+
+- `tailscale`: `tailscale_advertise_routes` and `tailscale_accept_dns`, applied on every converge, to a joined host too.
+  Unset, nothing changes; once set, the same flag in `tailscale_up_args` is redundant. Any route turns IP forwarding on,
+  and it stays on when the routes go. An IPv6 route is refused on a host that would lose its own IPv6 default route to
+  it.
+
 ### Changed
 
 - `sshd`: reloads on every converge, still `changed=0` when its files did not move. A hand edit left on disk goes live,
