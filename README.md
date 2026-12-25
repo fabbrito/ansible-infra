@@ -100,7 +100,7 @@ reads the ports from the effective sshd config, and `fail2ban` bans through ufw.
 | ------------ | ------------ | ---------------------------------------------------------------------- |
 | `preflight`  | every        | Nothing: refuses an unsupported or unready host before any role runs.  |
 | `os`         | every        | Packages, unattended upgrades, timezone, NTP, opt-in swap, hostname.   |
-| `sshd`       | every        | Key-only SSH, validated before the reload and read back after.         |
+| `sshd`       | every        | Key-only SSH, the merged config checked before the reload.             |
 | `firewall`   | every        | ufw deny-by-default, declared ingress, a rate limit on the sshd ports. |
 | `fail2ban`   | where wanted | sshd and recidive jails, banning through ufw.                          |
 | `docker`     | where wanted | Docker engine and compose, an optional registry login, a weekly prune. |

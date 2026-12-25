@@ -121,6 +121,33 @@
 - name: Apply the pending caddy reload
   ansible.builtin.meta: flush_handlers
 
+# A reload that failed in an earlier run is never notified again, and caddy
+# serves its old config behind a Caddyfile that says otherwise. Certificates
+# are files the config only names: a lost reload of those alone goes unseen.
+- name: Read the config caddy runs
+  ansible.builtin.uri:
+    url: http://localhost:2019/config/
+    return_content: true
+    use_proxy: false # a host's http_proxy would answer for localhost
+  register: caddy_running
+  # A stopped caddy refuses, and in --check nothing started it above.
+  failed_when: caddy_running.status != 200 and not ansible_check_mode
+  check_mode: false
+  when: not (ansible_check_mode and caddy_apt_source is changed)
+
+- name: Compare it with the config on disk
+  ansible.builtin.command: caddy adapt --config /etc/caddy/Caddyfile
+  register: caddy_on_disk
+  changed_when: >-
+    caddy_running.status == 200 and
+    caddy_running.json != caddy_on_disk.stdout | from_json
+  check_mode: false
+  when: not (ansible_check_mode and caddy_apt_source is changed)
+  notify: Reload caddy
+
+- name: Load the config an earlier run left on disk
+  ansible.builtin.meta: flush_handlers
+
 - name: Probe the HTTPS listener
   ansible.builtin.command: ss -Hltn 'sport = :443'
   register: caddy_https_listener

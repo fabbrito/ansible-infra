@@ -38,11 +38,13 @@
   failed_when: false
   check_mode: false
 
+# From listenaddress, not port: `ListenAddress host:port` leaves port at 22.
 - name: Name the sshd ports
   ansible.builtin.set_fact:
     firewall_ssh_ports: >-
-      {{ firewall_sshd_effective.stdout_lines | select('match', '^port ')
-         | map('split', ' ') | map('last') | list }}
+      {{ firewall_sshd_effective.stdout_lines | select('match', '^listenaddress ')
+         | map('regex_replace', '^listenaddress .*:(\d+)( rdomain .*)?$', '\1')
+         | unique }}
 
 # Deny-default with no ssh port found would cut this converge (ADR-0002).
 - name: Assert the sshd ports are known and not in firewall_allowed_ports
