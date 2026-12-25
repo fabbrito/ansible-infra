@@ -145,10 +145,10 @@ loudly or, for an optional feature keyed on it, skips that feature - which one i
 
 **Required to converge anything**
 
-| Var           | Where                       | What it buys                                                                                                         |
-| ------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `deploy_user` | `group_vars/all`            | The unprivileged account Ansible connects as and services run under.                                                 |
-| `host_kind`   | `group_vars` or `host_vars` | `board` or `vm`. Asserted by `preflight`; `board` also needs `/proc/device-tree/model`. Board-only checks key on it. |
+| Var           | Where                       | What it buys                                                                                                                                                                                               |
+| ------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deploy_user` | `group_vars/all`            | The unprivileged account Ansible connects as and services run under.                                                                                                                                       |
+| `host_kind`   | `group_vars` or `host_vars` | `board` or `vm`. Asserted by `preflight`; `board` also needs `/proc/device-tree/model`. Board-only checks key on it. A host that is neither can still run a role that never reads it, without `preflight`. |
 
 **Required by `bootstrap`**
 
