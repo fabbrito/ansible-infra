@@ -28,7 +28,8 @@ formatter.
   to install.
 - Every wait is bounded: `retries`, `timeout`, `lock_timeout`, `async`.
 - A handler's notification dies with a failed run, and the next converge notifies nothing. Flush right after the
-  notifier.
+  notifier. Where a loss would go unseen, compare what is loaded with what is on disk (caddy), or reload every converge
+  where that is harmless (sshd).
 
 ## Asserts and goldens
 

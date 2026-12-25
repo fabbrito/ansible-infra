@@ -9,8 +9,8 @@ the same run:
 
 - The firewall opens the declared ingress ports and rate-limits the port effective sshd listens on **before** the policy
   flips to deny-by-default.
-- The sshd role validates the fully merged configuration **before** the handler reloads; a syntax error aborts the play
-  instead of asking sshd to load something broken.
+- The sshd role validates the fully merged configuration **before** the reload; a syntax error aborts the play instead
+  of asking sshd to load something broken, and so does a port sshd does not listen on yet.
 - Root stays reachable over the provider-injected key as break-glass, while password authentication is off outright.
   Daily work goes through the unprivileged deploy user.
 

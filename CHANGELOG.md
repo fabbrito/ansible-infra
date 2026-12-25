@@ -8,6 +8,27 @@ that, and the next correction is 1.0.1.
 
 ## Unreleased
 
+Nothing to set. Try one host first: a dry run, then two converges, the second at `changed=0`.
+
+### Changed
+
+- `sshd`: reloads on every converge, still `changed=0` when its files did not move. A hand edit left on disk goes live,
+  so before the first converge read `sudo sshd -G` (`-T` before OpenSSH 9.3): `listenaddress`, `allowusers`,
+  `allowgroups`.
+- `sshd`: refuses to reload when the config on disk would move sshd to a port it does not listen on yet. The error says
+  how to move it.
+- `sshd`: the `Reload sshd` handler is gone. A role that notifies it fails; reload ssh in that role instead.
+
+### Fixed
+
+- `sshd`: a run stopped by the effective-config assert lost its reload, and the next one passed with sshd still on the
+  old config.
+- `firewall`: a port set through `ListenAddress` is found and rate-limited. Before, only `Port` counted, and
+  deny-by-default could close the port sshd was on.
+- `caddy`: a reload that failed is retried by the next converge, and `--check` reports it. Before, an unchanged
+  Caddyfile notified nothing and caddy kept its old config. Not caught: a failed reload that only a renewed certificate
+  needed.
+
 ## 2.6.0
 
 ### Changed

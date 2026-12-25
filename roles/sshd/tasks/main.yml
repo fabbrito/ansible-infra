@@ -59,7 +59,7 @@
     group: root
     mode: "0644"
     validate: /usr/sbin/sshd {{ sshd_test_flag }} -f %s
-  notify: Reload sshd
+  register: sshd_drop_in
 
 # A predecessor collection's: it sorts first, so its values win. Removed after
 # ours lands, so sshd is never left with neither.
@@ -67,10 +67,10 @@
   ansible.builtin.file:
     path: /etc/ssh/sshd_config.d/10-embed-hardening.conf
     state: absent
-  notify: Reload sshd
+  register: sshd_predecessor
 
 # Before the reload: a reload onto a broken drop-in locks us out (ADR-0002),
-# and a failure here aborts with the handler unrun.
+# and a failure here aborts before it.
 - name: Read the effective sshd config
   ansible.builtin.command: /usr/sbin/sshd {{ sshd_test_flag }}
   register: sshd_effective
@@ -97,6 +97,47 @@
     quiet: true
   when: not ansible_check_mode
 
-# A later role failing must not leave sshd on the old config until a reboot.
-- name: Apply the sshd reload now
-  ansible.builtin.meta: flush_handlers
+# The reload loads whatever is on disk, a port someone else set included, and
+# the firewall role runs after this one: moving sshd to a port ufw still blocks
+# locks us out (ADR-0002). systemd holds the port on a socket-activated host.
+# From listenaddress, not port: `ListenAddress host:port` leaves port at 22. Twin
+# in roles/firewall: roles share no tasks (ADR-0016).
+- name: Read the ports sshd listens on
+  ansible.builtin.command: ss -Hltnp
+  register: sshd_listeners
+  changed_when: false
+  check_mode: false
+
+- name: Assert the reload does not move sshd to another port
+  ansible.builtin.assert:
+    that: sshd_ports_moving | length == 0
+    fail_msg: >-
+      The sshd config on disk puts sshd on port
+      {{ sshd_ports_moving | join(', ') }}, where it does not listen yet. Not
+      reloaded. To move it, open the port first (`sudo ufw limit <port>/tcp` if
+      ufw is on), then `sudo systemctl restart ssh`, or where sshd is
+      socket-activated `sudo systemctl daemon-reload && sudo systemctl restart
+      ssh.socket`. Log in on it from a second session, and converge again. To
+      stay, take the Port or ListenAddress line out.
+    quiet: true
+  vars:
+    sshd_ports_moving: >-
+      {{ sshd_effective.stdout_lines | select('match', '^listenaddress ')
+         | map('regex_replace', '^listenaddress .*:(\d+)( rdomain .*)?$', '\1')
+         | unique
+         | difference(sshd_listeners.stdout_lines
+         | select('search', '"(sshd|systemd)"')
+         | map('split') | map(attribute=3)
+         | map('regex_replace', '^.*:', '')) }}
+
+# Every converge, not a handler: an assert above failing would drop the
+# notification, and the next run, green on the files, would leave sshd on its
+# old config until a reboot. Loading the same config twice is harmless.
+#
+# `try-reload-or-restart`, not `state: reloaded`: sshd is socket-activated on
+# Ubuntu >= 22.10, so ssh.service is often inactive and a plain reload fails.
+# On an inactive unit this is a no-op (the next connection starts sshd on the
+# new config); on an active one it reloads and never drops the live session.
+- name: Reload sshd
+  ansible.builtin.command: systemctl try-reload-or-restart ssh # noqa: command-instead-of-module
+  changed_when: sshd_drop_in is changed or sshd_predecessor is changed
