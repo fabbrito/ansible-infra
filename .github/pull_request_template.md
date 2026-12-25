@@ -1,35 +1,29 @@
-<!-- Title is the merge commit subject: type(scope): subject - lowercase, no trailing period, <= 72
-chars. The types and scopes are the gate's, in .config/commitlint.config.mjs.
+<!-- Title becomes the merge commit's body: type(scope): subject - lowercase, no trailing period, <= 72 chars. The types and scopes are the gate's, in .config/commitlint.config.mjs.
 
-Write terse - cut every word the diff already says. A section with nothing to add is deleted, not
-filled. -->
+Terse: cut every word the diff already says. Delete a section with nothing to add.
+
+A paragraph or a bullet is one line, however long: GitHub shows a line break here as one.
+
+Start from the problem, not from the code. A name the reader has not met is explained where it first appears, or left out.
+
+Public: no secret, host, session link, chat or local file. Describe the collection, never who runs it. -->
 
 ## What
 
-<!-- What changes for a consumer. The diff says how. -->
+<!-- What changes in behaviour. The diff says how. Nothing? Say so. -->
 
 ## Why
 
-<!-- What made it necessary: the problem, or the decision it enacts. Link the issue: Closes #123 -->
+<!-- What made it necessary: the problem, or the decision it enacts. Not what, not how. Closes #123 -->
 
-## Checklist
+## Adopting it
 
-- [ ] `make check` green on every commit
-- [ ] `make test` passes; a new template branch has a fixture
-- [ ] `make sanity` passes
-- [ ] Contract change: `README.md` and `CHANGELOG.md` in the same commit
-- [ ] Nothing names a secret, host or consumer
+<!-- What to set, what the dry run and the second converge should show, what to try on one host first. Also in CHANGELOG.md's Unreleased; a contract change in README.md too. -->
 
 ## Notes
 
-<!--
-Only what the diff cannot say: a gotcha found, something deliberately not done, or a converge,
-e.g. "converged a consumer on this branch, noble VM, twice; second run changed=0".
+<!-- Only what the diff can't say: a gotcha found, something deliberately not done. -->
 
-Never a Claude-Session trailer or any session URL, here or in a commit: history is permanent.
--->
+## Checks
 
-<!--
-Enacting a decision? The ADR lands in THIS PR, and only if the reasoning still holds now that the
-code exists. Superseding one fully? Delete it; its number is never reused.
--->
+<!-- CI runs `make check`, `make test`, `make sanity` and the build: no box for those. Here, what else proves this change on the last commit: a line each, the check and its result. None? Delete the section. -->

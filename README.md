@@ -128,10 +128,11 @@ ansible-playbook fabbrito.infra.update -l <host-or-group>
 ansible-playbook fabbrito.infra.seed -e target=<host> -e seed_output_dir=<dir>
 ```
 
-`bootstrap` is the one play addressed by `-e target=`. Omit it and the play matches a sentinel group that exists in no
-inventory: zero hosts, a host-pattern warning, and **exit 0** - a green run that created nothing. That is deliberate, so
-a forgotten flag cannot fan user-creation and sudoers writes across the whole fleet, but it only protects you if you
-know the flag is there.
+`bootstrap` and `seed` are addressed by `-e target=`; `update` takes it too and, without it or `-l`, upgrades every
+host, reboots included; the next major will require a target. Omit it on `bootstrap` or `seed` and the play matches a
+sentinel group that exists in no inventory: zero hosts, a host-pattern warning, and **exit 0** - a green run that
+created nothing. That is deliberate, so a forgotten flag cannot fan user-creation and sudoers writes across the whole
+fleet, but it only protects you if you know the flag is there.
 
 A role runs on a host iff the consumer's plays put the host in a group that lists it: one line of inventory rather than
 a conditional inside a role.
@@ -181,18 +182,18 @@ loudly or, for an optional feature keyed on it, skips that feature - which one i
 | `infra_install_dir`                                          | monitoring hosts | Where the role installs the stack tree. Asserted, with the admin pair. A contract var, so it carries no role prefix.                                                                                                                                                                                                        |
 
 Every role's own vars are documented in its `defaults/main.yml`, which is the role's public API - read it before
-overriding anything.
+overriding anything. Why a default is what it is: `docs/adr/`.
 
 ## Where the gate lives
 
-This repo can only prove the static half, and it splits by cost. `make check` is the fast leg - dprint, playbook syntax,
-`ansible-lint` at the **production** profile and `shellcheck` - and the pre-commit hook grades the staged set on every
-commit. `make sanity` is `ansible-test sanity`; it builds a venv per supported Python on first run, so it stays out of
-`check`. `make test` renders the templates against checked-in fixtures and diffs the bytes. CI runs all of them and the
-collection build on every pull request, and again before it tags a release (ADR-0022).
+This repo can only prove the static half, and it splits by cost. `make check` is the fast leg, every lane in
+`lefthook.yml`, and the pre-commit hook grades the staged set on every commit. `make sanity` is `ansible-test sanity`;
+it builds a venv per supported Python on first run, so it stays out of `check`. `make test` renders the templates
+against checked-in fixtures and diffs the bytes. CI runs all of them and the collection build on every pull request, and
+again before it tags a release (ADR-0022).
 
-That last one exists because linting and validating both stop short of the same thing. `ansible-lint` reads the tasks
-and `caddy validate` reads the syntax; neither can see a config that is _valid_ and says the wrong thing - a proxy-trust
+`make test` exists because linting and validating both stop short of the same thing. `ansible-lint` reads the tasks and
+`caddy validate` reads the syntax; neither can see a config that is _valid_ and says the wrong thing - a proxy-trust
 block on a host nothing fronts, a body cap silently clamped by a matcher-less default, a redaction filter naming a
 prefix that never occurs. Asserts check what the consumer sets; goldens check what we emit.
 

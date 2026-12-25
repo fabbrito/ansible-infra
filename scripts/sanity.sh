@@ -7,7 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-# Ansible refuses non-blocking stdio; pipe through cat (AGENTS.md > Shell).
+# Ansible refuses non-blocking stdio; pipe through cat (docs/style/shell.md).
 exec </dev/null > >(cat) 2>&1
 
 red() { printf '\033[0;31m%s\033[0m\n' "$*"; }

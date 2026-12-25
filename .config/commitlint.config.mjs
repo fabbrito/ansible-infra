@@ -32,7 +32,7 @@ const scopes = [
   'make',
   'galaxy',
   'readme',
-  'context',
+  'glossary',
   'changelog',
   'golden',
   'sanity',

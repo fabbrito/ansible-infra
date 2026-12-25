@@ -1,5 +1,5 @@
 # The commit gate: repokit's templates, copied into .config/lefthook/ and owned
-# here. Message policy is .config/commitlint.config.mjs. The goldens and sanity are
+# here: a re-sync merges the diff, never copies over. Message policy is .config/commitlint.config.mjs. The goldens and sanity are
 # not lanes - too slow to sit between you and a commit; CI runs them, or
 # `make test` / `make sanity`.
 # This repo's own jobs go below - never a name a template uses: the extended

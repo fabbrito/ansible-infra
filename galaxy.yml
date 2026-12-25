@@ -58,8 +58,8 @@ build_ignore:
   - AGENTS.md
   - CLAUDE.md
   # This repo's authoring, like AGENTS.md.
-  - CONTEXT.md
-  - docs/agents
+  - GLOSSARY.md
+  - docs/style
   - docs/REPOSITORY.md
   - Makefile
   - lefthook.yml

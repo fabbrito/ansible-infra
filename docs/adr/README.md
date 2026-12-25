@@ -28,4 +28,8 @@ make sense as the consequence of a decision recorded here.
 Each of these explains either a role or the collection itself - how it is gated (0003), how it validates (0014), how it
 reaches a consumer (0011), and what CI gates and publishes (0022). Decisions about running a fleet - how inventory
 expresses service composition, which repo owns a host, where a secret sits in a vault - belong to the consuming repo,
-which records them itself. An ADR added here meets the same bar.
+which records them itself. An ADR added here meets the same bar. One fully superseded is deleted, and its number never
+reused.
+
+Form: `## Chosen`, `## Why`, `## Cost`, `## Reverses`, no paths or symbols. Why names what was turned down; a reason
+nobody knows is left out, never made up.
