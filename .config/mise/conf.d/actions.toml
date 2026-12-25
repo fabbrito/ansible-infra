@@ -1,0 +1,6 @@
+# templates/actions: copy to .config/mise/conf.d/actions.toml.
+[tools]
+# Upstream by its aqua name: the bare `actionlint` is deprecated in mise for a fork.
+"aqua:rhysd/actionlint" = "1.7.12"
+pinact = "5.0.2"
+"aqua:zizmorcore/zizmor" = "1.33.1"

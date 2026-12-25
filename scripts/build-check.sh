@@ -44,7 +44,7 @@ fi
 # silently until someone thinks to name it.
 stowaways=$(printf '%s\n' "$entries" | while IFS= read -r path; do
 	case $path in
-		docs/agents/*) printf '%s\n' "$path" ;;
+		docs/agents/* | docs/REPOSITORY.md) printf '%s\n' "$path" ;;
 		MANIFEST.json | FILES.json | LICENSE | SECURITY.md) ;;
 		README.md | CHANGELOG.md | requirements.yml) ;;
 		docs/* | meta/* | playbooks/* | roles/*) ;;

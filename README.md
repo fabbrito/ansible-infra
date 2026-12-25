@@ -188,8 +188,8 @@ overriding anything.
 This repo can only prove the static half, and it splits by cost. `make check` is the fast leg - dprint, playbook syntax,
 `ansible-lint` at the **production** profile and `shellcheck` - and the pre-commit hook grades the staged set on every
 commit. `make sanity` is `ansible-test sanity`; it builds a venv per supported Python on first run, so it stays out of
-`check`. `make test` renders the templates against checked-in fixtures and diffs the bytes. There is no CI (ADR-0013):
-`make release` runs `sanity`, `test` and the collection build before it tags.
+`check`. `make test` renders the templates against checked-in fixtures and diffs the bytes. CI runs all of them and the
+collection build on every pull request, and again before it tags a release (ADR-0022).
 
 That last one exists because linting and validating both stop short of the same thing. `ansible-lint` reads the tasks
 and `caddy validate` reads the syntax; neither can see a config that is _valid_ and says the wrong thing - a proxy-trust
@@ -221,9 +221,8 @@ make hooks   # the git hooks - after make deps
 make upgrade # preview pin and image bumps; APPLY=1 bumps, formats and checks; MAJOR=1 majors too
 make fmt     # dprint + shfmt
 make check   # every lane over the whole tree - must be green to commit
-make sanity  # ansible-test sanity - a release leg; slow on a cold venv
-make test    # golden render tests - a release leg
-make release VERSION=x.y.z  # stamp, gate on every leg, tag; DRY_RUN=1 to rehearse
+make sanity  # ansible-test sanity - in CI; slow on a cold venv
+make test    # golden render tests - in CI
 ```
 
 How to work in this repo, for people and agents alike: `AGENTS.md`.

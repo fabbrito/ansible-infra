@@ -1,10 +1,12 @@
 # Changelog
 
 All notable changes to `fabbrito.infra`. The version here, the version in `galaxy.yml`, and the git tag move together -
-consumers pin the tag, so a change that is not released is a change nobody gets.
+consumers pin the tag, so a change that is not released is a change nobody gets. It waits under Unreleased.
 
 A released tag is never repointed. 1.0.0 moved while the repo was private and nothing pinned it; going public ended
 that, and the next correction is 1.0.1.
+
+## Unreleased
 
 ## 2.6.0
 

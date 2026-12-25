@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ansible-test sanity: ./scripts/sanity.sh
-# A release leg: a cold run builds a venv per Python, too slow for the gate.
+# Out of make check: a cold run builds a venv per Python. CI runs it.
 # No ignore files: a rendered script's shebang is `#!/usr/bin/env bash`, one
 # ansible-test allows.
 # No errexit: each step checks itself.
@@ -48,6 +48,9 @@ if ((status != 0)); then
 	red '  FAIL ansible-test sanity'
 	exit 1
 fi
+
+# A Python this machine lacks is skipped, and the count below hides it.
+grep '^WARNING: Skipping' <<<"$out" | sort -u
 
 # Counted from ansible-test's output, never kept by hand.
 ran=$(printf '%s\n' "$out" | grep -c '^Running sanity test ')
